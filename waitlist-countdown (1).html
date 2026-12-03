@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Waitlist — Mindo</title>
+<style>
+  :root {
+    /* Metti mindo_cover.jpg nella stessa cartella, oppure usa un URL pubblico */
+    --bg-image: url("mindo_cover.jpg");
+    --bg-fallback: #2ee07c;
+    --glow: #5ef59c;
+    --glow-2: #2ee07c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-fallback);
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    color: #f2f2f2;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 36px 28px 28px;
+    border-radius: 24px;
+    background: rgba(10, 10, 10, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  /* Alone verde in alto, come la sfera della card di riferimento */
+  .card::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    width: 360px;
+    height: 240px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--glow), rgba(46, 224, 124, 0.25) 60%, transparent);
+    filter: blur(6px);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .step { position: relative; z-index: 1; }
+  .step[hidden] { display: none; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--glow);
+    border: 1px solid rgba(94, 245, 156, 0.35);
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin: 90px 0 18px;
+  }
+
+  h1 {
+    font-size: 30px;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    font-weight: 700;
+  }
+  .sub {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+    opacity: 0.7;
+  }
+
+  .label {
+    margin-top: 26px;
+    font-size: 13px;
+    opacity: 0.6;
+  }
+
+  /* ---- Countdown ---- */
+  .countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .unit {
+    padding: 14px 4px 12px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .unit:last-child { border-right: none; }
+  .unit b {
+    display: block;
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit span {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.55;
+  }
+  .live {
+    margin-top: 16px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--glow);
+  }
+
+  /* ---- Form ---- */
+  #gumroad-follow-form-embed {
+    display: flex;
+    gap: 10px;
+    margin-top: 26px;
+  }
+  #gumroad-follow-form-embed-input {
+    flex: 1 1 0%;
+    min-width: 0;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-family: inherit;
+    color: #f2f2f2;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    outline: none;
+  }
+  #gumroad-follow-form-embed-input::placeholder { color: #8a8a8a; }
+  #gumroad-follow-form-embed-input:focus {
+    border-color: var(--glow);
+    box-shadow: 0 0 0 4px rgba(94, 245, 156, 0.2);
+  }
+  #gumroad-follow-form-embed-button {
+    padding: 14px 20px;
+    font-size: 15px;
+    font-family: inherit;
+    font-weight: 700;
+    color: #0b3d2a;
+    background: var(--glow);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  #gumroad-follow-form-embed-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(94, 245, 156, 0.35);
+  }
+  #gumroad-follow-form-embed-button:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+  .fine {
+    margin-top: 14px;
+    font-size: 12px;
+    opacity: 0.5;
+  }
+
+  /* ---- Step 2: controlla la mail ---- */
+  .envelope {
+    width: 84px;
+    height: 84px;
+    margin: 96px auto 6px;
+    display: block;
+    filter: drop-shadow(0 10px 24px rgba(94, 245, 156, 0.35));
+  }
+  .mail-box {
+    margin: 22px auto 0;
+    padding: 10px 14px;
+    display: inline-block;
+    max-width: 100%;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    word-break: break-all;
+  }
+  .steps {
+    margin: 22px auto 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: 0.85;
+  }
+  .steps li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .steps i {
+    flex: 0 0 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(94, 245, 156, 0.15);
+    color: var(--glow);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+  }
+  .actions {
+    margin-top: 18px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    font-size: 13px;
+  }
+  .actions button {
+    background: none;
+    border: none;
+    color: var(--glow);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 4px;
+  }
+  .actions button:disabled { opacity: 0.4; cursor: default; }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 20px 22px; }
+    .card::before { top: -140px; }
+    .badge { margin-top: 80px; }
+    .envelope { margin-top: 84px; }
+    h1 { font-size: 26px; }
+    .unit b { font-size: 24px; }
+    #gumroad-follow-form-embed { flex-direction: column; }
+    #gumroad-follow-form-embed-button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card">
+
+  <!-- STEP 1: countdown + iscrizione -->
+  <section class="step" id="step-join">
+    <span class="badge">Lancio il 22 dicembre</span>
+    <h1>Qualcosa di nuovo sta arrivando.</h1>
+    <p class="sub">Lascia la tua email e sarai tra i primi ad entrare.</p>
+
+    <p class="label" id="countdown-label">Conto alla rovescia</p>
+    <div class="countdown" id="countdown" aria-live="polite">
+      <div class="unit"><b id="d">--</b><span>Giorni</span></div>
+      <div class="unit"><b id="h">--</b><span>Ore</span></div>
+      <div class="unit"><b id="m">--</b><span>Minuti</span></div>
+      <div class="unit"><b id="s">--</b><span>Secondi</span></div>
+    </div>
+    <p class="live" id="live" hidden>Siamo live!</p>
+
+    <iframe name="gumroad-sink" title="gumroad" style="display:none" aria-hidden="true"></iframe>
+    <form action="https://gumroad.com/follow_from_embed_form" method="post" target="gumroad-sink" id="gumroad-follow-form-embed">
+      <input type="hidden" name="seller_id" value="4654730660619"/>
+      <input type="hidden" name="product_id" value="27I-HBr4we1Fwhk2tyReDg=="/>
+      <input type="email" name="email" id="gumroad-follow-form-embed-input" placeholder="La tua email" required/>
+      <button type="submit" id="gumroad-follow-form-embed-button">Notify me</button>
+    </form>
+    <p class="fine">Niente spam, solo l'annuncio di lancio.</p>
+  </section>
+
+  <!-- STEP 2: controlla la mail -->
+  <section class="step" id="step-check" hidden>
+    <svg class="envelope" viewBox="0 0 96 96" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8ff7b8"/>
+          <stop offset="1" stop-color="#2ee07c"/>
+        </linearGradient>
+      </defs>
+      <rect x="10" y="26" width="76" height="50" rx="8" fill="url(#g)"/>
+      <path d="M14 32 L48 56 L82 32" fill="none" stroke="#0b3d2a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+
+    <h1>Controlla la tua email.</h1>
+    <p class="sub">Ti abbiamo mandato un messaggio a:</p>
+    <div class="mail-box" id="mail-box"></div>
+
+    <ol class="steps">
+      <li><i>1</i><span>Apri la mail che ti è appena arrivata.</span></li>
+      <li><i>2</i><span>Clicca il link di conferma nella mail. Solo così la tua iscrizione è valida.</span></li>
+      <li><i>3</i><span>Non la vedi? Controlla lo spam o la cartella promozioni.</span></li>
+    </ol>
+
+    <div class="actions">
+      <button type="button" id="resend">Reinvia la mail</button>
+      <button type="button" id="change">Cambia email</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  /* ---------- Data di lancio: modifica solo questa riga ---------- */
+  /* 22 dicembre 2026, ore 10:00 (Roma) */
+  const LAUNCH = "2026-12-22T10:00:00+01:00";
+
+  /* ---------- Countdown ---------- */
+  const target = new Date(LAUNCH).getTime();
+  const els = { d: document.getElementById('d'), h: document.getElementById('h'),
+                m: document.getElementById('m'), s: document.getElementById('s') };
+  const countdown = document.getElementById('countdown');
+  const live = document.getElementById('live');
+  const label = document.getElementById('countdown-label');
+  const pad = n => String(n).padStart(2, '0');
+
+  function tick() {
+    const diff = target - Date.now();
+    if (diff <= 0) {
+      countdown.hidden = true;
+      label.hidden = true;
+      live.hidden = false;
+      clearInterval(timer);
+      return;
+    }
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor(diff / 3600000) % 24;
+    const mins = Math.floor(diff / 60000) % 60;
+    const secs = Math.floor(diff / 1000) % 60;
+    els.d.textContent = pad(days);
+    els.h.textContent = pad(hours);
+    els.m.textContent = pad(mins);
+    els.s.textContent = pad(secs);
+  }
+  tick();
+  const timer = setInterval(tick, 1000);
+
+  /* ---------- Form: invio in background, poi schermata "controlla la mail" ---------- */
+  const form = document.getElementById('gumroad-follow-form-embed');
+  const input = document.getElementById('gumroad-follow-form-embed-input');
+  const button = document.getElementById('gumroad-follow-form-embed-button');
+  const stepJoin = document.getElementById('step-join');
+  const stepCheck = document.getElementById('step-check');
+  const mailBox = document.getElementById('mail-box');
+  const resend = document.getElementById('resend');
+  const change = document.getElementById('change');
+
+  let lastEmail = '';
+
+  async function send(email) {
+    input.value = email;
+    form.submit();
+  }
+
+  form.addEventListener('submit', async (e) => {
+    lastEmail = input.value.trim();
+    if (!lastEmail) return;
+    mailBox.textContent = lastEmail;
+    stepJoin.hidden = true;
+    stepCheck.hidden = false;
+  });
+
+  resend.addEventListener('click', async () => {
+    resend.disabled = true;
+    resend.textContent = 'Inviata';
+    send(lastEmail);
+    setTimeout(() => { resend.disabled = false; resend.textContent = 'Reinvia la mail'; }, 30000);
+  });
+
+  change.addEventListener('click', () => {
+    stepCheck.hidden = true;
+    stepJoin.hidden = false;
+    input.focus();
+  });
+</script>
+
+</body>
+</html>
